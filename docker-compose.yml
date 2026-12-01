@@ -1,0 +1,54 @@
+# Two services from one image.
+#   pipeline : runs the scheduled flow and talks to Prefect Cloud   (start now)
+#   dashboard: Streamlit page that reads the outputs folder         (start after Member 2 delivers src/dashboard/app.py)
+#
+# Start the pipeline only:      docker compose up -d --build
+# Start both:                   docker compose --profile dashboard up -d --build
+# Stop everything:              docker compose --profile dashboard down
+
+services:
+  pipeline:
+    build: .
+    image: group116-app:latest
+    container_name: g116-pipeline
+    command: ["python", "-m", "src.flows.serve"]
+    env_file: .env                      # holds PREFECT_API_KEY and PREFECT_API_URL
+    environment:
+      OUTPUTS_DIR: /app/outputs
+    volumes:
+      - ./outputs:/app/outputs
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    restart: unless-stopped
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  dashboard:
+    build: .
+    image: group116-app:latest
+    container_name: g116-dashboard
+    command:
+      - streamlit
+      - run
+      - src/dashboard/app.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+    # No env_file on purpose: the dashboard must never see the Prefect API key.
+    environment:
+      OUTPUTS_DIR: /app/outputs
+    volumes:
+      - ./outputs:/app/outputs:ro
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+    mem_limit: 512m
+    profiles: ["dashboard"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
