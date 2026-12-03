@@ -1,0 +1,4 @@
+2026-12-03T01:51:01+00:00 INFO run_id=sample-run-5 stage=ingest msg=ingest_complete rows_in=28 columns=12 schema_valid=True
+2026-12-03T01:51:01+00:00 INFO run_id=sample-run-5 stage=preprocess msg=rows_cleaned duplicates_removed=2 invalid_rows_removed=1
+2026-12-03T01:51:01+00:00 INFO run_id=sample-run-5 stage=preprocess msg=imputation_applied imputation_status=Imputed null_count_before=5 null_count_after=0
+2026-12-03T01:51:03+00:00 INFO run_id=sample-run-5 stage=run msg=finished state=Completed rows_out=25

@@ -1,0 +1,17 @@
+column,value,count,percentage
+person_home_ownership,RENT,14,50.0
+person_home_ownership,MORTGAGE,9,32.14
+person_home_ownership,OWN,5,17.86
+loan_intent,PERSONAL,5,17.86
+loan_intent,EDUCATION,5,17.86
+loan_intent,VENTURE,5,17.86
+loan_intent,HOMEIMPROVEMENT,5,17.86
+loan_intent,MEDICAL,4,14.29
+loan_intent,DEBTCONSOLIDATION,4,14.29
+loan_grade,B,9,32.14
+loan_grade,C,7,25.0
+loan_grade,A,6,21.43
+loan_grade,D,4,14.29
+loan_grade,E,2,7.14
+cb_person_default_on_file,N,21,75.0
+cb_person_default_on_file,Y,7,25.0
