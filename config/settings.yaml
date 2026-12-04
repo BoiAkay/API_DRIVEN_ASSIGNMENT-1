@@ -15,7 +15,7 @@ schedule:
 
 paths:
   outputs_dir: outputs
-  raw_data: data/raw/dataset.csv
+  raw_data: data/raw/credit_risk_dataset.csv
   sample_data: data/sample/sample_dataset.csv
   processed_data: data/processed/processed.parquet
 

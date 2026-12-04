@@ -3,7 +3,7 @@
 Place the full public dataset manually at:
 
 ```text
-data/raw/dataset.csv
+data/raw/credit_risk_dataset.csv
 ```
 
 > **Important:** Never download the dataset automatically inside the scheduled pipeline loop (`ingest_data` reads only from the local filesystem).
