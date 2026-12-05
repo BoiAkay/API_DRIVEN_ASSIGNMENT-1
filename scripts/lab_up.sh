@@ -153,6 +153,8 @@ cmd_serve() {
 }
 
 cmd_dashboard() {
+  # streamlit puts only the script folder on sys.path, so "from src...." needs the repo root
+  export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
   if [ -z "${PREFECT_UI_URL:-}" ] && [ -f .env ]; then
     api=$(grep -m1 '^PREFECT_API_URL=' .env | cut -d= -f2- | tr -d '\r')
     case "$api" in
