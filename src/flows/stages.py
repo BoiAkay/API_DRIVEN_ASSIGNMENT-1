@@ -16,7 +16,13 @@ def stage_ingest(ctx):
 
 
 def stage_preprocess(ctx, df):
-    df, metrics, tables = ctx.call("preprocess", "preprocess_data", df, ctx.cfg)
+    result = ctx.call("preprocess", "preprocess_data", df, ctx.cfg)
+    if isinstance(result, dict):
+        df = result["processed_df"]
+        metrics = result["metrics"]
+        tables = result["tables"]
+    else:
+        df, metrics, tables = result
     ctx.metrics["preprocess"] = metrics
     ctx.tables.update(tables)
     ctx.run_log.event(

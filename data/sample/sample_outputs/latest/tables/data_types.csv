@@ -1,0 +1,13 @@
+column,role,dtype_before,dtype_after,coerced
+person_age,numeric,int64,int64,False
+person_income,numeric,int64,int64,False
+person_home_ownership,categorical_or_target,str,str,False
+person_emp_length,numeric,float64,float64,False
+loan_intent,categorical_or_target,str,str,False
+loan_grade,categorical_or_target,str,str,False
+loan_amnt,numeric,int64,int64,False
+loan_int_rate,numeric,float64,float64,False
+loan_status,categorical_or_target,int64,int64,False
+loan_percent_income,numeric,float64,float64,False
+cb_person_default_on_file,categorical_or_target,str,str,False
+cb_person_cred_hist_length,numeric,int64,int64,False

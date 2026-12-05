@@ -2,9 +2,11 @@
 .venv/
 __pycache__/
 *.pyc
-/outputs/
-/logs/
-data/raw/
-data/processed/
+*.pyo
 .pytest_cache/
 .ruff_cache/
+outputs/
+logs/
+data/raw/*.csv
+data/raw/*.parquet
+data/processed/

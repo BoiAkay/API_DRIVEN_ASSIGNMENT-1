@@ -1,0 +1,70 @@
+{
+  "run_id": "sample-run-5",
+  "flow_run_id": "00000000-0000-0000-0000-000000000005",
+  "folder": "20261203T015101Z_sample-run-5",
+  "state": "Completed",
+  "started_at": "2026-12-03T01:51:01+00:00",
+  "ended_at": "2026-12-03T01:51:03+00:00",
+  "duration_seconds": 1.85,
+  "schedule_interval_seconds": 120,
+  "stage_durations": {
+    "ingest": 0.0073,
+    "preprocess": 0.3673
+  },
+  "rows_in": 28,
+  "rows_out": 25,
+  "columns": 12,
+  "duplicates_removed": 2,
+  "invalid_rows_removed": 1,
+  "null_count_before": 5,
+  "null_count_after": 0,
+  "imputed_by_column": {
+    "person_emp_length": 2,
+    "loan_int_rate": 3
+  },
+  "imputation_status": "Imputed",
+  "normalization_method": "min-max",
+  "top_features": [],
+  "insights": [],
+  "charts": [],
+  "tables": [
+    "categorical_frequencies.csv",
+    "data_types.csv",
+    "missing_values_before_after.csv",
+    "normalization_before_after.csv",
+    "summary_stats.csv"
+  ],
+  "stub_modules": [
+    "run_statistics",
+    "run_feature_analysis",
+    "make_charts",
+    "make_insights"
+  ],
+  "module_metrics": {
+    "ingest": {
+      "rows_in": 28,
+      "rows": 28,
+      "columns": 12,
+      "file_size_bytes": 1735,
+      "load_time_seconds": 0.0073,
+      "load_seconds": 0.0073,
+      "schema_valid": true
+    },
+    "preprocess": {
+      "rows_in": 28,
+      "rows_out": 25,
+      "duplicates_removed": 2,
+      "invalid_rows_removed": 1,
+      "null_count_before": 5,
+      "null_count_after": 0,
+      "imputed_by_column": {
+        "person_emp_length": 2,
+        "loan_int_rate": 3
+      },
+      "imputation_status": "Imputed",
+      "normalization_method": "min-max",
+      "duration_seconds": 0.3673
+    }
+  },
+  "error": null
+}
