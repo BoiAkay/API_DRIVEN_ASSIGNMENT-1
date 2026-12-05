@@ -55,6 +55,31 @@ Use a read-only deploy key or a token for the private repo clone. If you build i
 on an Apple Silicon Mac instead of the VM, build for the VM's architecture
 (`--platform linux/amd64`), or simply build on the VM as above.
 
+## 3b. Prayogshala lab (no Docker)
+
+The lab VM has no Docker and is deleted between sessions, so repeat the setup of `steps.txt`
+each time (uv, `.venv`, requirements, `.env`). Then, from the repository root:
+
+```
+bash scripts/lab_up.sh update      # git pull and install requirements
+bash scripts/lab_up.sh data        # dataset present and every configured column in the header
+bash scripts/lab_up.sh smoke       # one run now, prints its state and the stub modules
+bash scripts/lab_up.sh serve       # (re)start the 2-minute schedule in Prefect Cloud
+bash scripts/lab_up.sh dashboard   # Streamlit on http://localhost:8501, open it in the lab browser
+bash scripts/lab_up.sh status
+bash scripts/lab_up.sh soak        # after 30 runs (about 1 hour), saved to logs/soak_check_30.txt
+bash scripts/lab_up.sh stop
+```
+
+- The dataset is not in git. Download `credit_risk_dataset.csv` from Kaggle (`laotse/credit-risk-dataset`,
+  CC0, Kaggle login needed) in the lab browser and move it to `data/raw/`.
+- `serve` refuses to start without a Prefect URL and key in `.env`; without them it would run
+  against a throw-away local server instead of Prefect Cloud.
+- Stopping `serve` pauses the deployment in Prefect Cloud and starting it again resumes it.
+  Take the schedule screenshots while `serve` is running.
+- The soak count starts after the last restart. Before the final soak, set `pipeline.allow_stubs: false`
+  in `config/settings.yaml`, run `smoke` and check that it prints `stub modules : none`.
+
 ## 4. Deploy
 
 ```
