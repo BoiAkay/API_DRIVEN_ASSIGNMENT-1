@@ -6,6 +6,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from src.flows.contract import resolve
 from src.pipeline import outputs
@@ -26,6 +27,7 @@ class RunContext:
     tables: dict = field(default_factory=dict)
     charts: list = field(default_factory=list)
     insights: list = field(default_factory=list)
+    unscaled_df: Any = None  # cleaned rows before min-max scaling, set by stage_preprocess
 
     # ------------------------------------------------------------------ creation
     @classmethod
@@ -136,7 +138,8 @@ class RunContext:
         ended = utc_now()
         error = f"{type(exc).__name__}: {exc}"[:500]
         self.run_log.error("run", "failed", error=error)
-        entry = {
+        # history_entry gives every history key; the ones a failed run never reached are null
+        entry = outputs.history_entry({
             "run_id": self.run_id,
             "flow_run_id": self.flow_run_id,
             "folder": self.paths.folder,
@@ -146,7 +149,7 @@ class RunContext:
             "duration_seconds": round((ended - self.started_at).total_seconds(), 2),
             "stub_modules": self.stubs_used,
             "error": error,
-        }
+        })
         outputs.record_failed_run(
             self.paths.outputs_dir, entry,
             self.cfg.get("pipeline", {}).get("history_max_lines", 5000),

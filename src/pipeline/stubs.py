@@ -93,7 +93,7 @@ def preprocess_data(df: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict, di
         "null_count_before": int(missing_before.sum()),
         "null_count_after": int(missing_after.sum()),
         "imputed_by_column": imputed_by_column,
-        "imputation_status": "imputed" if imputed_by_column else "not_required",
+        "imputation_status": "Imputed" if imputed_by_column else "Not required",
         "normalization_method": "min-max",
     }
     return df, metrics, tables
@@ -160,7 +160,8 @@ def make_insights(metrics: dict) -> list[str]:
     stat = metrics.get("statistics", {})
     feat = metrics.get("features", {})
     out = [f"{pre.get('rows_out', 'n/a')} rows were processed in this run."]
-    if pre.get("imputation_status") == "not_required":
+    status = str(pre.get("imputation_status") or "").strip().lower().replace("_", " ")
+    if status == "not required":
         out.append("No numeric values were missing, so imputation was not required.")
     else:
         out.append(

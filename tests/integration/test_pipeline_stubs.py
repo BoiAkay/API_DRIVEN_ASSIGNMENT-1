@@ -40,7 +40,7 @@ def test_full_run_writes_everything_the_dashboard_needs(cfg, tmp_path):
                 "top_features", "insights", "charts", "stub_modules", "stage_durations"):
         assert key in data, key
     assert data["state"] == "Completed"
-    assert data["imputation_status"] == "imputed"
+    assert data["imputation_status"] == "Imputed"
     assert data["null_count_after"] == 0
     assert data["charts"] and all((latest / c).exists() for c in data["charts"])
     assert data["insights"]
@@ -75,5 +75,7 @@ def test_failed_run_is_recorded_and_latest_is_untouched(cfg, tmp_path, monkeypat
     rows = [json.loads(x) for x in (tmp_path / "outputs" / "run_history.jsonl").read_text().splitlines()]
     assert [r["state"] for r in rows] == ["Completed", "Failed"]
     assert "dataset not found" in rows[1]["error"]
+    assert set(rows[1]) == set(rows[0])  # a failed line has every history key
+    assert rows[1]["rows_in"] is None and rows[1]["imputation_status"] is None
     assert (tmp_path / "outputs" / "latest").resolve() == before
     assert not list((tmp_path / "outputs" / "runs").glob(".*.tmp"))

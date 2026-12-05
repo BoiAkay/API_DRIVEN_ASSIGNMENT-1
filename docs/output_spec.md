@@ -10,13 +10,14 @@ Until a file exists, the flow uses a stub from `src/pipeline/stubs.py` and logs 
 | File | Function | Returns |
 | --- | --- | --- |
 | `src/pipeline/ingest.py` (M2) | `ingest_data(cfg)` | `(df, metrics)` |
-| `src/pipeline/preprocess.py` (M2) | `preprocess_data(df, cfg)` | `(df_processed, metrics, tables)` |
+| `src/pipeline/preprocess.py` (M2) | `preprocess_data(df, cfg)` | `{"processed_df", "unscaled_df", "metrics", "tables"}` |
 | `src/pipeline/statistics.py` (M3) | `run_statistics(df, cfg)` | `(tables, metrics)` |
 | `src/pipeline/features.py` (M3) | `run_feature_analysis(df, cfg)` | `(tables, metrics)` |
 | `src/pipeline/charts.py` (M3) | `make_charts(df, cfg, out_dir)` | list of full paths of saved image files |
 | `src/pipeline/insights.py` (M3) | `make_insights(metrics)` | list of 3 to 5 sentences |
 
 - `cfg` is the dict loaded from `config/settings.yaml`. Read column names from `cfg["dataset"]` and paths from `cfg["paths"]`.
+- `processed_df` is min-max scaled. `unscaled_df` holds the same cleaned rows in real units. The flow gives `unscaled_df` to `run_statistics` and `make_charts` (so charts and tables show real units) and `processed_df` to `run_feature_analysis`. The older 3-tuple `(df_processed, metrics, tables)` is still accepted; then every stage gets `df_processed`.
 - `tables` is a dict `{name: pandas DataFrame}`. Each is saved as `tables/<name>.csv`. Use unique names. If the index carries meaning (for example column names), keep it as a named non-default index.
 - `make_charts` saves PNG files into `out_dir` (already created). Use `matplotlib.use("Agg")`. Keep images small (dpi 80 to 100) to protect the 70 second budget.
 - `make_insights(metrics)` receives `{"ingest": {...}, "preprocess": {...}, "statistics": {...}, "features": {...}}`, the metrics dicts returned by the stages.
@@ -27,7 +28,7 @@ Until a file exists, the flow uses a stub from `src/pipeline/stubs.py` and logs 
 | Stage | Keys (use these exact names) |
 | --- | --- |
 | ingest | `rows`, `columns`, `file_size_bytes`, `load_seconds` |
-| preprocess | `rows_in`, `rows_out`, `duplicates_removed`, `null_count_before`, `null_count_after`, `imputed_by_column` (dict), `imputation_status` (`"imputed"` or `"not_required"`), `normalization_method` |
+| preprocess | `rows_in`, `rows_out`, `duplicates_removed`, `null_count_before`, `null_count_after`, `imputed_by_column` (dict), `imputation_status` (`"Imputed"` or `"Not required"`), `normalization_method` |
 | statistics | free to add. Suggested: `strongest_pair` (list of two names), `strongest_corr` |
 | features | `top_features` (list of names, best first) |
 
@@ -69,7 +70,7 @@ a missing `latest` (before the first run) and an empty history file.
   "null_count_before": 120,
   "null_count_after": 0,
   "imputed_by_column": {"interest_rate": 120},
-  "imputation_status": "imputed",
+  "imputation_status": "Imputed",
   "normalization_method": "min-max",
   "top_features": ["default", "age", "loan_amount"],
   "insights": ["2000 rows were processed in this run."],
@@ -89,7 +90,8 @@ dashboard opens `outputs/latest/<path>`. `next run due` = `started_at` + `schedu
 One JSON object per line with: `run_id`, `flow_run_id`, `folder`, `state`, `started_at`,
 `ended_at`, `duration_seconds`, `rows_in`, `rows_out`, `null_count_before`,
 `null_count_after`, `imputation_status`, `top_features`, `stub_modules`, `error`.
-Failed runs have `state: "Failed"` and an `error` text, and most numeric fields are null.
+Failed runs have `state: "Failed"` and an `error` text. Every line has all the keys above;
+the ones a failed run never reached (for example `rows_in`, `rows_out`, `top_features`) are `null`.
 The file keeps the last 5000 lines.
 
 ### pipeline.log
@@ -99,8 +101,8 @@ The same lines appear in Prefect Cloud.
 
 ## 4. Open points for Members 2 and 3
 
-1. The roadmap says to keep an unscaled copy of numeric columns for charts. Decide how
-   `make_charts` gets it (for example `preprocess_data` also saves it under
-   `cfg["paths"]["processed_data"]`, or the scaled and unscaled values live in one frame).
+1. Decided: `preprocess_data` returns `unscaled_df` next to `processed_df`. The flow gives
+   `unscaled_df` to `run_statistics` and `make_charts` (real units) and `processed_df` to
+   `run_feature_analysis`.
 2. Agree the table names so the dashboard can find them (suggested: `summary_statistics`,
    `data_types`, `missing_values`, `correlation_pearson`, `feature_importance`).

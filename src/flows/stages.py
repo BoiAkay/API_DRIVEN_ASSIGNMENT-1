@@ -8,6 +8,12 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def _eda_frame(ctx, df):
+    """Statistics and charts need real units, so they get the unscaled frame when there is one."""
+    unscaled = getattr(ctx, "unscaled_df", None)
+    return df if unscaled is None else unscaled
+
+
 def stage_ingest(ctx):
     df, metrics = ctx.call("ingest", "ingest_data", ctx.cfg)
     ctx.metrics["ingest"] = metrics
@@ -19,6 +25,7 @@ def stage_preprocess(ctx, df):
     result = ctx.call("preprocess", "preprocess_data", df, ctx.cfg)
     if isinstance(result, dict):
         df = result["processed_df"]
+        ctx.unscaled_df = result.get("unscaled_df")
         metrics = result["metrics"]
         tables = result["tables"]
     else:
@@ -38,7 +45,7 @@ def stage_preprocess(ctx, df):
 
 
 def stage_statistics(ctx, df):
-    tables, metrics = ctx.call("statistics", "run_statistics", df, ctx.cfg)
+    tables, metrics = ctx.call("statistics", "run_statistics", _eda_frame(ctx, df), ctx.cfg)
     ctx.metrics["statistics"] = metrics
     ctx.tables.update(tables)
 
@@ -52,7 +59,7 @@ def stage_features(ctx, df):
 
 def stage_charts(ctx, df):
     charts_dir = Path(ctx.paths.tmp_dir) / "charts"
-    ctx.charts = list(ctx.call("charts", "make_charts", df, ctx.cfg, charts_dir) or [])
+    ctx.charts = list(ctx.call("charts", "make_charts", _eda_frame(ctx, df), ctx.cfg, charts_dir) or [])
     ctx.run_log.event("charts", "summary", charts=len(ctx.charts))
 
 
