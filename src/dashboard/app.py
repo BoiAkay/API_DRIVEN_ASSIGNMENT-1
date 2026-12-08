@@ -14,6 +14,7 @@ from typing import Any
 
 import streamlit as st
 
+from src.dashboard.eda_section import render_eda_tables_section
 from src.dashboard.loader import (
     list_chart_paths,
     load_run_history,
@@ -34,7 +35,7 @@ def render_eda_visualizations_placeholder(
     outputs_dir: Path, summary: dict[str, Any] | None
 ) -> None:
     """Placeholder panel where Member 3 plugs in EDA charts from ``latest/charts/``."""
-    st.subheader("EDA Visualizations (Member 3 Integration Hook)")
+    st.subheader("EDA Visualizations")
     charts = list_chart_paths(outputs_dir, summary)
     if charts:
         cols = st.columns(min(len(charts), 2))
@@ -49,7 +50,7 @@ def render_eda_visualizations_placeholder(
 
 def render_generated_insights_placeholder(summary: dict[str, Any] | None) -> None:
     """Placeholder panel where Member 3 plugs in automated narrative insights."""
-    st.subheader("Generated Insights (Member 3 Integration Hook)")
+    st.subheader("Generated Insights")
     insights = (summary or {}).get("insights") or []
     if insights:
         for sentence in insights:
@@ -83,6 +84,8 @@ def _render_dashboard_body(outputs_dir: Path, prefect_ui_url: str | None) -> Non
     render_eda_visualizations_placeholder(outputs_dir, summary)
     st.divider()
     render_generated_insights_placeholder(summary)
+    st.divider()
+    render_eda_tables_section(outputs_dir)
 
 
 def main() -> None:

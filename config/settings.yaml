@@ -20,7 +20,7 @@ paths:
   processed_data: data/processed/processed.parquet
 
 pipeline:
-  allow_stubs: true          # set to false on the VM once all modules are merged
+  allow_stubs: false         # all modules are merged: a missing module stops the run instead of using a stub
   force_stubs: false         # tests set this to true
   keep_runs: 20              # run folders kept on disk (720 runs a day otherwise)
   history_max_lines: 5000    # run_history.jsonl is trimmed to this many lines
