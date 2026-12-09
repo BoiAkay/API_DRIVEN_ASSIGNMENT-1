@@ -1,0 +1,613 @@
+{
+  "info": {
+    "_postman_id": "320182a5-4857-49d9-ba79-276e4e1faf98",
+    "name": "Group 116 - Prefect Cloud REST API",
+    "description": "Read and test the application details of the Group 116 pipeline (flow, deployment, runs, logs) through the Prefect Cloud REST API. Select the environment 'Group 116 Prefect Cloud' and set base_url (https://api.prefect.cloud/api/accounts/ACCOUNT_ID/workspaces/WORKSPACE_ID) and api_key on your own computer. Never share or export the api_key. Requests 1 to 6 are read requests with a valid key (200). Requests 7 to 10 are negative tests (401, 401, 404, 422). Send request 3 before request 5.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Positive tests (valid key, status 200)",
+      "item": [
+        {
+          "name": "1 Flows",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The flow data-pipeline is listed\", function () {",
+                  "  var names = pm.response.json().map(function (f) { return f.name; });",
+                  "  pm.expect(names).to.include(\"data-pipeline\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/flows/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flows",
+                "filter"
+              ]
+            },
+            "description": "Application detail: the flow (name, id, created, tags). Expected status 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 Deployments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The deployment has the schedule and the paused flag\", function () {",
+                  "  var body = pm.response.json();",
+                  "  pm.expect(body).to.be.an(\"array\").that.is.not.empty;",
+                  "  pm.expect(body[0].name).to.eql(\"pipeline-every-2-min\");",
+                  "  pm.expect(body[0].schedules).to.be.an(\"array\").that.is.not.empty;",
+                  "  pm.expect(body[0].paused).to.be.a(\"boolean\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deployments/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deployments",
+                "filter"
+              ]
+            },
+            "description": "Application detail: the deployment (name, schedule of 120 seconds, paused flag, concurrency limit). Expected status 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deployments\": {\"name\": {\"any_\": [\"pipeline-every-2-min\"]}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 Latest flow runs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Finished runs come back with state and start time\", function () {",
+                  "  var runs = pm.response.json();",
+                  "  pm.expect(runs).to.be.an(\"array\").that.is.not.empty;",
+                  "  pm.expect(runs[0]).to.have.property(\"state_name\");",
+                  "  pm.expect(runs[0].start_time).to.be.a(\"string\");",
+                  "});",
+                  "try {",
+                  "  var latest = pm.response.json();",
+                  "  if (latest.length > 0) { pm.collectionVariables.set(\"flow_run_id\", latest[0].id); }",
+                  "} catch (e) { }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/flow_runs/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flow_runs",
+                "filter"
+              ]
+            },
+            "description": "Application detail: the newest finished runs (state, start time, run time). Scheduled runs are left out because the sort puts future runs first. Stores the id of the newest run in the variable flow_run_id for request 5. Expected status 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flow_runs\": {\"state\": {\"type\": {\"not_any_\": [\"SCHEDULED\", \"PENDING\"]}}},\n  \"sort\": \"START_TIME_DESC\",\n  \"limit\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 Run count (Completed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The answer is a number\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/flow_runs/count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flow_runs",
+                "count"
+              ]
+            },
+            "description": "Application detail: how many runs are Completed. Expected status 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flow_runs\": {\"state\": {\"type\": {\"any_\": [\"COMPLETED\"]}}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5 Logs of the latest run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Log lines have a level and a message\", function () {",
+                  "  var logs = pm.response.json();",
+                  "  pm.expect(logs).to.be.an(\"array\");",
+                  "  if (logs.length > 0) {",
+                  "    pm.expect(logs[0]).to.have.property(\"level\");",
+                  "    pm.expect(logs[0]).to.have.property(\"message\");",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logs/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logs",
+                "filter"
+              ]
+            },
+            "description": "Application detail: the log lines of one run. Send request 3 first, it stores the run id in flow_run_id. Expected status 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"logs\": {\"flow_run_id\": {\"any_\": [\"{{flow_run_id}}\"]}},\n  \"sort\": \"TIMESTAMP_ASC\",\n  \"limit\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6 Artifacts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"The answer is a list (the flow publishes no artifacts, so it can be empty)\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/artifacts/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "artifacts",
+                "filter"
+              ]
+            },
+            "description": "Application detail: artifacts published by the flow. Our flow publishes none, so an empty list is expected. Expected status 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative tests (401, 401, 404, 422)",
+      "item": [
+        {
+          "name": "7 No API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"The detail says Not authenticated\", function () {",
+                  "  pm.expect(pm.response.text()).to.include(\"Not authenticated\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/flows/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flows",
+                "filter"
+              ]
+            },
+            "description": "Negative test: no Authorization header. Expected status 401.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8 Wrong API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"The detail says Invalid authentication credentials\", function () {",
+                  "  pm.expect(pm.response.text()).to.include(\"Invalid authentication credentials\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/flows/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flows",
+                "filter"
+              ]
+            },
+            "description": "Negative test: a key that does not exist. Expected status 401.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "wrong-key-for-test",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9 Unknown flow ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"The detail says not found\", function () {",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.include(\"not found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/flows/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flows",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            },
+            "description": "Negative test: an id that does not exist. Expected status 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 Malformed body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "  pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"The answer describes the validation error\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"object\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/flow_runs/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "flow_runs",
+                "filter"
+              ]
+            },
+            "description": "Negative test: the limit must be a number. Expected status 422.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{api_key}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "flow_run_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
